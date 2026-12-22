@@ -6,6 +6,7 @@ import { canUse, handleHubLimitError } from "@/lib/usage";
 import { useToast } from "@/components/ui/Toast";
 import type { ContactShareStatus } from "@/components/sections/member/ContactShare";
 import { signalrService, type ChatMessageDto, type ConversationDto } from "@/services/signalrService";
+import { revealInChat } from "./useChatScroll";
 
 /** Hub errors arrive as "CODE: message" — show only the message. */
 export const hubMessage = (error: string) => error.replace(/^[A-Z_]+:\s*/, "");
@@ -68,12 +69,13 @@ export function useContactShare(activeConv: ConversationDto | undefined, current
   // bring the contact card into view whenever its state changes (request sent, accepted, declined…)
   useEffect(() => {
     if (shareStatus !== "none") {
-      const id = window.setTimeout(() => shareCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+      // inside the chat area only — scrollIntoView would move the whole page on phones (QA Issue 8)
+      const id = window.setTimeout(() => revealInChat(shareCardRef.current), 80);
       return () => window.clearTimeout(id);
     }
   }, [shareStatus, activeConvId]);
 
-  const scrollToShareCard = () => shareCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const scrollToShareCard = () => revealInChat(shareCardRef.current);
 
   const request = async () => {
     if (!activeConv) return;

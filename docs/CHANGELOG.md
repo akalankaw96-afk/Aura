@@ -142,6 +142,16 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   TD-32 moves to Sprint 06. See `SPRINT_PLAN.md`.
 
 ### Fixed
+- 2026-12-22 — **Chat no longer jumps when the other member types (QA Issue 8, BUG-024).** Every update — also
+  "typing…" and read receipts — called `scrollIntoView`, which on phones scrolled the whole page. Now only the chat
+  area scrolls (new `components/sections/messages/useChatScroll.ts`, 5 tests): opening a chat starts at the newest
+  message (also on phones, where the chat opens over the list); a new message is followed only when you are already at
+  the newest one or sent it yourself; while you read older messages you keep your place and a **New message ↓** button
+  (`Button`, `t.messages.newMessage`) jumps down; typing, read receipts and edits never move anything. "typing" now shows
+  in the chat header under the name (`ChatHeader`, `t.messages.typing`, dots off with reduced motion) instead of a bubble
+  in the thread. The contact-share card also scrolls inside the chat only (`revealInChat`). The message box keeps its
+  text and focus. Files: `useChat.ts`, `useChatScroll.ts` (+ test), `MessageThread.tsx`, `ChatHeader.tsx`,
+  `useContactShare.ts`, `content/translations.ts` (EN + SI). Preview: canvas "Yugadiwi – QA fixes preview", page Issue 8.
 - 2026-11-16 — **Merge of `main` (new admin area) into `S04-Pay` checked.** Resolved the conflicts left by `git stash
   pop`: `PlansScreen.tsx` (main's checkout button and "How do I pay?" + database prices + real Free limits) and
   `TECHNICAL_DEBT.md` (both sides used TD-28 / TD-29 — main keeps them; the search-filter item is now **TD-30** and "no

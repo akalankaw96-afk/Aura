@@ -15,6 +15,7 @@ import {
 } from "@/services/signalrService";
 import { hubMessage, useContactShare } from "./useContactShare";
 import { useChatSafety, type ChatFilter } from "./useChatSafety";
+import { useChatScroll } from "./useChatScroll";
 
 /** Flow 3 anti-scam check, run on the client for instant feedback (the server flags too). */
 const SCAM_PATTERN = /\b(money|transfer|bank\s*account|cash|rupees|rs\.?|lkr|emergency\s*fund|crypto|usdt|bitcoin)\b/i;
@@ -45,7 +46,6 @@ export function useChat() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [partnerTyping, setPartnerTyping] = useState<string | null>(null);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sendTypingDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -56,14 +56,13 @@ export function useChat() {
   const { setShare, setPartnerPhone, syncFromConversations, syncFromHistory } = share;
   const { syncBlocked } = safety;
 
-  // Scroll to latest message
-  const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
-
+  // Scrolls only the chat area, and only when the newest message changes (QA Issue 8)
+  const scroll = useChatScroll(messages, activeConvId);
+  const { scrollToBottom } = scroll;
+  // phones: the chat was hidden behind the list while its history loaded → start at the newest message when it opens
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, partnerTyping, scrollToBottom]);
+    if (mobileChatOpen) requestAnimationFrame(() => scrollToBottom(false));
+  }, [mobileChatOpen, activeConvId, scrollToBottom]);
 
   // Load conversations from backend
   const loadData = useCallback(async () => {
@@ -323,7 +322,7 @@ export function useChat() {
     loadError,
     loadData,
     partnerTyping,
-    messagesEndRef,
+    scroll,
     unreadChats,
     blockedCount,
     selectConversation,

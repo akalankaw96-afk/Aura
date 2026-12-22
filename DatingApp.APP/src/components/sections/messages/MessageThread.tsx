@@ -1,15 +1,21 @@
 "use client";
 
 import React from "react";
-import { Danger, Message, ShieldTick, TickCircle } from "iconsax-react";
+import { ArrowDown, Danger, ShieldTick, TickCircle } from "iconsax-react";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { BlockedNotice } from "@/components/sections/member/ChatSafety";
 import { ContactShareCard } from "@/components/sections/member/ContactShare";
 import type { ChatMessageDto, ConversationDto } from "@/services/signalrService";
 import type { ChatState } from "./useChat";
+import { CHAT_SCROLL_ATTR } from "./useChatScroll";
 
-/** The open conversation: safety note, bubbles, contact-share card, typing dots and the blocked notice (S05-T07). */
+/**
+ * The open conversation: safety note, bubbles, contact-share card and the blocked notice (S05-T07).
+ * Only this area scrolls (useChatScroll, QA Issue 8); "typing" shows in the ChatHeader so nothing here moves.
+ * Reading older messages when one arrives → a "New message" button jumps down.
+ */
 export function MessageThread({ chat, conv }: Readonly<{ chat: ChatState; conv: ConversationDto }>) {
   const { t, lang } = useLanguage();
   const { share, safety, activeBlocked } = chat;
@@ -17,43 +23,57 @@ export function MessageThread({ chat, conv }: Readonly<{ chat: ChatState; conv: 
   const bubbles = chat.messages.filter((m) => !m.isContactShareRequest && !m.isContactShareAccepted);
 
   return (
-    <div className={cn("relative flex-1 space-y-4 overflow-y-auto overflow-x-hidden p-3 transition-colors duration-300 sm:p-6", activeBlocked && "bg-surface-subtle")}>
-      <div className={cn("space-y-4 transition-opacity duration-500", activeBlocked && "pointer-events-none select-none opacity-40 grayscale")}>
-        {/* Figma: Safety note */}
-        <p className="mx-auto flex w-fit max-w-full items-center gap-2 rounded-[12px] bg-info-bg px-3.5 py-2 text-body-xs font-semibold text-info-fg">
-          <ShieldTick size={16} color="currentColor" className="shrink-0" /> {t.messages.safetyNote}
-        </p>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={chat.scroll.scrollRef}
+        onScroll={chat.scroll.onScroll}
+        {...{ [CHAT_SCROLL_ATTR]: "" }}
+        className={cn("relative flex-1 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain p-3 transition-colors duration-300 sm:p-6", activeBlocked && "bg-surface-subtle")}
+      >
+        <div className={cn("space-y-4 transition-opacity duration-500", activeBlocked && "pointer-events-none select-none opacity-40 grayscale")}>
+          {/* Figma: Safety note */}
+          <p className="mx-auto flex w-fit max-w-full items-center gap-2 rounded-[12px] bg-info-bg px-3.5 py-2 text-body-xs font-semibold text-info-fg">
+            <ShieldTick size={16} color="currentColor" className="shrink-0" /> {t.messages.safetyNote}
+          </p>
 
-        {/* Day Divider */}
-        <div className="flex items-center justify-center">
-          <span className="rounded-full bg-surface-subtle px-3 py-1 text-caption text-ink-tertiary">{lang === "si" ? "අද" : "Today"}</span>
+          {/* Day Divider */}
+          <div className="flex items-center justify-center">
+            <span className="rounded-full bg-surface-subtle px-3 py-1 text-caption text-ink-tertiary">{lang === "si" ? "අද" : "Today"}</span>
+          </div>
+
+          {bubbles.map((m) => (
+            <MessageBubble key={m.id} message={m} />
+          ))}
+
+          {/* Share contact details — request / response / result card */}
+          <ContactShareCard
+            ref={share.shareCardRef}
+            status={share.shareStatus}
+            name={conv.partnerName}
+            partnerPhone={share.partnerPhone}
+            myPhone={chat.myPhone}
+            onAccept={share.accept}
+            onDecline={share.decline}
+            onCancel={share.cancel}
+            onRequest={share.request}
+          />
         </div>
 
-        {bubbles.map((m) => (
-          <MessageBubble key={m.id} message={m} />
-        ))}
-
-        {/* Share contact details — request / response / result card */}
-        <ContactShareCard
-          ref={share.shareCardRef}
-          status={share.shareStatus}
-          name={conv.partnerName}
-          partnerPhone={share.partnerPhone}
-          myPhone={chat.myPhone}
-          onAccept={share.accept}
-          onDecline={share.decline}
-          onCancel={share.cancel}
-          onRequest={share.request}
-        />
-
-        {chat.partnerTyping && <TypingIndicator name={chat.partnerTyping} />}
+        {activeBlocked && (
+          <BlockedNotice name={conv.partnerName} onReport={safety.reportMember} onUnblock={() => safety.unblock(conv.conversationId)} />
+        )}
       </div>
 
-      {activeBlocked && (
-        <BlockedNotice name={conv.partnerName} onReport={safety.reportMember} onUnblock={() => safety.unblock(conv.conversationId)} />
+      {chat.scroll.hasNewMessage && (
+        <Button
+          size="sm"
+          onClick={() => chat.scroll.scrollToBottom(true)}
+          rightIcon={<ArrowDown size={16} color="currentColor" />}
+          className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 animate-pop-in shadow-lg"
+        >
+          {t.messages.newMessage}
+        </Button>
       )}
-
-      <div ref={chat.messagesEndRef} />
     </div>
   );
 }
@@ -95,20 +115,6 @@ function MessageBubble({ message: m }: Readonly<{ message: ChatMessageDto }>) {
           </span>
         )}
       </div>
-    </div>
-  );
-}
-
-function TypingIndicator({ name }: Readonly<{ name: string }>) {
-  return (
-    <div className="flex w-fit animate-pulse items-center gap-2 rounded-full bg-surface-subtle px-3 py-1.5 text-caption text-ink-tertiary">
-      <Message size={14} color="currentColor" className="text-brand" />
-      <span>{name} is typing...</span>
-      <span className="flex gap-1">
-        {[0, 150, 300].map((delay) => (
-          <span key={delay} className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand" style={{ animationDelay: `${delay}ms` }} />
-        ))}
-      </span>
     </div>
   );
 }

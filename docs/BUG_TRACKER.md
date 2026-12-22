@@ -37,6 +37,7 @@ Baseline: 22 issues found during the analysis on 2026-11-11 (5 critical · 6 hig
 | BUG-021 | Low | Web · Errors | `fetch` without timeout; ~31 empty `catch {}`; ~31 stray `console` calls | **Verified** 2026-11-19 — S05-T06 2026-11-19: 0 empty catches, `console` only in `lib/log.ts` (+ ESLint `no-console`); every fetch already has a timeout (`lib/http.ts`) | 05 |
 | BUG-022 | Low | Docs | Root `README.md` status section is out of date | Closed (verified 2026-11-14) | 01 |
 | BUG-023 | High | API · Data | Registration saved made-up data: fake `phone_…@auramatrimony.lk` e-mails, account name stuck at "New member", unverified sign-ups could log in and blocked the number, profession / education / height / religion defaults, age instead of birth date, SVG avatars stored in `PhotoUrl`, 9,000-value random profile codes, untrimmed text | Closed (verified 2026-11-14) | 01 |
+| BUG-024 | High | Web · Messages | Chat screen scrolls by itself when the other member types or sends (QA Issue 8) | Fixed (awaiting verification) 2026-12-22 — only the chat area scrolls; test on two devices | 05 |
 
 **2026-11-13 — branch `S01-api-auth`:** fixes for BUG-001/002/003/006/007/008/013/015/018 are in the code
 (see `CHANGELOG.md`). They move to **Verified** once `dotnet build`, the `InitialCreate` migration and the auth
@@ -161,3 +162,13 @@ BUG-014 web client and `ProfileService`/`ContentService` no longer serve mock da
 
 ### BUG-022 — Stale README (Low)
 - **Expected:** root `README.md` points to `CLAUDE.md` and `docs/`; status reflects `PROGRESS.md`.
+
+### BUG-024 — Chat moves when the other member types (High)
+- **Where:** `components/sections/messages/useChat.ts` (scroll effect), `MessageThread.tsx`, `useContactShare.ts`.
+- **What:** an effect on `[messages, partnerTyping]` called `messagesEndRef.scrollIntoView()`; on phones that scrolls the
+  whole page, so every "typing…" update or new message moved the screen of the member reading.
+- **Repro:** two members, two devices, same chat; the second types / sends → the first member's screen scrolls.
+- **Expected:** typing never moves anything; a new message scrolls only the chat area and only when the reader is at the
+  newest message; someone reading older messages keeps their place and gets a "New message" button.
+- **Fix:** 2026-12-22 `useChatScroll` (container `scrollTo`, newest-message check), typing in the header. Verify on
+  Android Chrome, iPhone Safari and desktop with two accounts.

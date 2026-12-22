@@ -190,6 +190,10 @@ export interface Translations {
     all: string;
     unread: string;
     activeNow: string;
+    /** header subtitle while the other member types (QA Issue 8) */
+    typing: string;
+    /** button when a message arrives while reading older ones (QA Issue 8) */
+    newMessage: string;
     viewProfile: string;
     typeMessage: string;
     send: string;
@@ -460,6 +464,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       all: "All",
       unread: "Unread",
       activeNow: "Active now",
+      typing: "typing",
+      newMessage: "New message",
       viewProfile: "View profile",
       typeMessage: "Type a message…",
       send: "Send",
@@ -729,6 +735,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       all: "සියල්ල",
       unread: "නොකියවූ",
       activeNow: "දැන් සක්‍රියයි",
+      typing: "ලියමින්",
+      newMessage: "නව පණිවිඩය",
       viewProfile: "පැතිකඩ බලන්න",
       typeMessage: "පණිවිඩයක් ලියන්න…",
       send: "යවන්න",

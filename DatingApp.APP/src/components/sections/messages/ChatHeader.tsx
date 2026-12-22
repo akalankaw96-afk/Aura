@@ -53,6 +53,16 @@ export function ChatHeader({ chat, conv }: Readonly<{ chat: ChatState; conv: Con
           </h2>
           {activeBlocked ? (
             <p className="animate-fade-in truncate text-caption text-error-fg">{t.messages.blockedStatus}</p>
+          ) : chat.partnerTyping ? (
+            // typing shows here, so nothing in the chat moves (QA Issue 8)
+            <p aria-live="polite" className="flex animate-fade-in items-center gap-1 text-caption font-bold text-brand-text">
+              {t.messages.typing}
+              <span aria-hidden className="flex gap-0.5">
+                {[0, 150, 300].map((delay) => (
+                  <span key={delay} className="h-1 w-1 rounded-full bg-brand motion-safe:animate-pulse" style={{ animationDelay: `${delay}ms` }} />
+                ))}
+              </span>
+            </p>
           ) : (
             <p className="truncate text-caption text-ink-tertiary">{conv.partnerProfession || "Verified Candidate"} • Active Now</p>
           )}
