@@ -142,6 +142,38 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   TD-32 moves to Sprint 06. See `SPRINT_PLAN.md`.
 
 ### Fixed
+- 2026-12-22 — **Contact sharing in chat reworked (QA Issues 5, 6, 9; BUG-025).** One request at a time: "Share contact"
+  first shows a short confirm with the privacy note (`ConfirmDialog`), then the header button turns into a disabled
+  "Request sent" straight away; a second tap or double click sends nothing (`useContactShare`), the state comes from the
+  server after a refresh and on other devices, and the server already refuses a second request (`ChatService` 409).
+  Cancelling makes "Share contact" active again; after a decline the member may ask again later; after an accept the
+  header shows the number. The big card fixed at the bottom of the chat is gone: the requester sees a small
+  **"Contact request sent to …"** item in the chat at the time it was sent (with Cancel request, also in the ⋯ menu),
+  which scrolls with the messages and later becomes a grey "Request cancelled / declined" or green "Contact details
+  shared" line (`ContactShareEventLine`, `shareOutcomes` + 3 tests). The member who receives a request sees a small bar
+  under the chat header (`ContactShareBar`): "… wants to share contacts" with Not now · Accept, tap to read what is
+  shared; after accepting the bar turns green for both — tap for the number with Copy ("Copied"), Call and WhatsApp.
+  The chat keeps its place when the bar opens (`useChatScroll` follows resizes). Files: `sections/member/ContactShare.tsx`,
+  `sections/member/ChatSafety.tsx` (`extraItems`), `sections/messages/useContactShare.ts` (+ test), `MessageThread.tsx`,
+  `ChatHeader.tsx`, `useChatScroll.ts`.
+- 2026-12-22 — **Messages on phones: the chat gets the screen (QA Issue 7).** Below the desktop layout the breadcrumb,
+  back arrow, "Messages" title and line under it are hidden. An open chat fills the screen from the top menu to the
+  bottom, with no install banner, floating tab bar or footer (`html.chat-open` + `data-hide-in-chat`, set by
+  `app/messages/page.tsx`); the back arrow in the chat header returns to the list. Android Chrome shrinks the page
+  above the keyboard (`interactiveWidget: "resizes-content"` in `app/layout.tsx`) so the message box stays visible.
+  Desktop unchanged. Files: `app/messages/page.tsx`, `app/globals.css`, `app/layout.tsx`, `layout/MobileTabBar.tsx`,
+  `layout/InstallAppBanner.tsx`.
+- 2026-12-22 — **Home FAQ "Still have questions?" card shows the contact details (QA Issue 4).** The wine "Talk to our
+  team" card from /support is now one shared component (`sections/support/SupportContactCard.tsx`) used by /support
+  and the Home FAQ: email with Copy, WhatsApp and hotline (or "Not available yet"), hours and reply time, all from
+  `content/support.ts`, plus **Contact support** → /support. The old text that promised calls / WhatsApp "every day"
+  is replaced (EN + SI), and `FAQ.help.href` now points to /support. Home reads the numbers on the server
+  (`app/page.tsx` → `Faq supportChannels`). **Needed from the team:** WhatsApp and hotline numbers
+  (`SUPPORT_WHATSAPP_NUMBER`, `SUPPORT_HOTLINE_NUMBER`) and the correct opening days (`SUPPORT.hours`).
+- 2026-12-22 — **Home plan cards match the Plans page (QA Issue 3).** New shared `components/cards/PlanCard.tsx` used
+  by Home pricing and `/plans`: 8px lift, Gold glow that brightens, 0.9s light sweep, pink glow shadow, brand bar on
+  Free / Platinum, ticks that pop; all motion off with reduced motion. Home plan text and prices unchanged; Home buttons
+  are now the kit's `ButtonLink` (Gold: white, others: primary) like the Plans page.
 - 2026-12-22 — **Profile page results list: public names, no empty badge (QA Issues 1 + 2).** Each card in the list
   on `/search?id=…` shows the member's public name (the same as the heading on the right) instead of the profile ID;
   a member with no public name shows the ID. Long names are cut with "…" and the verified tick always stays (it now

@@ -9,6 +9,7 @@ import { Pricing } from "@/components/sections/home/Pricing";
 import { Faq } from "@/components/sections/home/Faq";
 import { SignUp } from "@/components/sections/home/SignUp";
 import { MemberRedirect } from "@/components/auth/MemberRedirect";
+import { SUPPORT } from "@/content/support";
 
 /**
  * Home — Figma "🏠 Home Page" → "Home — Desktop 1442" (+ "Home — Mobile 390").
@@ -28,7 +29,8 @@ export default function HomePage() {
         <SuccessStories />
         <CategoryWall />
         <Pricing />
-        <Faq />
+        {/* contact numbers are read here (server): they are server-only environment variables */}
+        <Faq supportChannels={SUPPORT.channels} />
         <SignUp />
       </main>
       <Footer />

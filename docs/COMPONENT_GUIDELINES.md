@@ -38,6 +38,9 @@ styles/tokens.css             design tokens
 | Guide / help page | `sections/howto/HowToUseScreen` (`PhoneFrame`, `StatusFlow`); copy in `content/howToUse.ts` | Screens in `public/how-to-use/` |
 | Pinned note (paper card + push-pin, rose / gold) | `PinNote` | Home How it works, How-to-use tour — content uses gray-900 / gray-600 with `dark:` token counterparts (dark mode = dark rose/gold note) |
 | Feedback / rating / success story popup | `components/feedback/FeedbackDialog` (mounted once in the root layout) — open with `openFeedback()` / `openFeedback("story")` from `lib/feedback` | Paid members only; auto-open rules live in `feedbackDue()`. Call `markContactAccepted()` / `markSafetyEvent()` from new contact-share or report/block flows |
+| Plan / pricing card | `components/cards/PlanCard` (`featured`, `badge`, `action`, `headingLevel`) | Home pricing and /plans — one card, one hover animation (QA Issue 3) |
+| Support contact card | `sections/support/SupportContactCard` (channels from a server page, `showQuickLinks`, `footer`) | /support and the Home FAQ; contact details and hours only in `content/support.ts` |
+| Contact sharing in chat | `sections/member/ContactShare` — `ContactShareHeaderAction`, `ContactShareEventLine` (item in the chat), `ContactShareBar` (bar under the header); state in `useContactShare` | Never pin a card to the bottom of the chat |
 | Brand | `Logo`, `CoupleAvatar`, `LanguageSwitch`, `ThemeToggle`, `Flag`, `HeartPattern`, `LoveScene`, `LoveSticker` | |
 
 `SegmentedTabs`, `PhotoSlot` and `ButtonLink` exist but are **not exported from `ui/index.ts`** — import by path

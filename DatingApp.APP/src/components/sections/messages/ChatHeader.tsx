@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, More, Verify } from "iconsax-react";
+import { ArrowLeft, CloseCircle, More, Verify } from "iconsax-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/context/LanguageContext";
@@ -23,10 +23,10 @@ export function ChatHeader({ chat, conv }: Readonly<{ chat: ChatState; conv: Con
     shareStatus === "accepted"
       ? () => window.open(`https://wa.me/${partnerPhone.replace(/\D/g, "")}`, "_blank")
       : shareStatus === "received"
-        ? share.scrollToShareCard
+        ? share.openBar
         : shareStatus === "sent"
           ? () => undefined
-          : share.request;
+          : share.askRequest;
 
   return (
     <div className="flex h-[68px] items-center justify-between gap-2 border-b border-line px-2 sm:h-[76px] sm:px-6">
@@ -77,7 +77,7 @@ export function ChatHeader({ chat, conv }: Readonly<{ chat: ChatState; conv: Con
         ) : (
           <>
             {/* Share contact details (mutual consent) */}
-            <ContactShareHeaderAction status={shareStatus} phone={partnerPhone} onRequest={share.request} onRespond={share.scrollToShareCard} />
+            <ContactShareHeaderAction status={shareStatus} phone={partnerPhone} onRequest={share.askRequest} onRespond={share.openBar} />
             <Link href="/friends" className="hidden md:block">
               <Button variant="outline" size="sm">
                 {t.messages.viewProfile}
@@ -92,6 +92,12 @@ export function ChatHeader({ chat, conv }: Readonly<{ chat: ChatState; conv: Con
           onToggleMute={() => safety.toggleMute(conv.conversationId)}
           onBlock={() => (activeBlocked ? undefined : safety.askBlock(conv.conversationId))}
           onReport={safety.reportMember}
+          // always easy to cancel a waiting request, without scrolling back to it (QA Issue 6)
+          extraItems={
+            !activeBlocked && shareStatus === "sent"
+              ? [{ key: "cancel-contact", label: "Cancel contact request", onClick: share.cancel, icon: <CloseCircle size={18} color="currentColor" /> }]
+              : []
+          }
           compactItems={
             activeBlocked
               ? []

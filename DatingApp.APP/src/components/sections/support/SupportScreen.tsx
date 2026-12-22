@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight2, CallCalling, Clock, CloseCircle, DocumentText, Gallery, Headphone, MessageText1, Messages2, Send2, ShieldTick, Sms, TickCircle } from "iconsax-react";
+import { CloseCircle, DocumentText, Gallery, Send2, ShieldTick, TickCircle } from "iconsax-react";
 import { cn } from "@/lib/cn";
 import { MemberShell } from "@/components/layout/MemberShell";
 import { Button, COUNTRIES, FilterChip, Input, PhoneField, Textarea, isValidSriLankanMobile, useToast } from "@/components/ui";
 import type { CountryCode } from "@/components/ui/Flag";
-import { CopyButton, useCopy } from "@/components/ui/CopyButton";
+import { SupportContactCard } from "./SupportContactCard";
 import { useAuthSession } from "@/lib/session";
 import { sendSupportMessage } from "@/services/support";
 import {
@@ -18,8 +17,6 @@ import {
   SUPPORT_TOPICS,
   type SupportTopic,
 } from "@/content/support";
-
-const ICONS = { email: Sms, whatsapp: Messages2, hotline: CallCalling };
 
 /**
  * /support — left: how to reach us (wine card like the payment page: Email · WhatsApp · Hotline with Copy,
@@ -33,90 +30,11 @@ export function SupportScreen({ channels }: Readonly<{ channels: readonly Channe
   return (
     <MemberShell publicPage crumb="Support" title={SUPPORT.title} subtitle="Questions about your account, verification or payments? We’re here to help.">
       <div className="grid items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
-        <ContactCard channels={channels} />
+        {/* shared with the Home FAQ (QA Issue 4) */}
+        <SupportContactCard channels={channels} showQuickLinks className="enter lg:sticky lg:top-28" />
         <MessageForm />
       </div>
     </MemberShell>
-  );
-}
-
-/* ───────────── left: contact options ───────────── */
-
-function ContactCard({ channels }: Readonly<{ channels: readonly Channel[] }>) {
-  const { copied, copy } = useCopy();
-  return (
-    <section
-      aria-labelledby="contact-title"
-      className="enter relative isolate flex flex-col gap-5 overflow-hidden rounded-xl bg-[linear-gradient(135deg,var(--rose-950)_0%,var(--rose-900)_55%,var(--rose-800)_100%)] p-5 text-white shadow-xl ring-1 ring-inset ring-[rgba(255,255,255,0.08)] sm:p-6 lg:sticky lg:top-28"
-    >
-      <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 -z-10 h-56 w-56 rounded-full border-[26px] border-[rgba(255,255,255,0.08)]" />
-      <Headphone aria-hidden size={120} color="currentColor" className="pointer-events-none absolute -bottom-6 right-2 -z-10 text-white opacity-10" />
-
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--gold-300),var(--gold-500))] text-gold-900 shadow-md">
-          <Headphone size={22} color="currentColor" variant="Bold" />
-        </span>
-        <div>
-          <p className="text-overline uppercase text-[rgba(255,255,255,0.8)]">Get in touch</p>
-          <h2 id="contact-title" className="text-h5">
-            Talk to our team
-          </h2>
-        </div>
-      </div>
-
-      <ul className="flex flex-col gap-3">
-        {channels.map(({ id, title, contact, href }) => {
-          const Icon = ICONS[id];
-          const external = id === "whatsapp";
-          return (
-            <li
-              key={id}
-              className="flex items-center gap-3 rounded-lg bg-[rgba(255,255,255,0.07)] px-3 py-3 ring-1 ring-inset ring-[rgba(255,255,255,0.12)] backdrop-blur-[6px] transition-colors hover:bg-[rgba(255,255,255,0.11)]"
-            >
-              <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.14)]">
-                <Icon size={20} color="currentColor" />
-              </span>
-              {href ? (
-                <a
-                  href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener noreferrer" : undefined}
-                  className="min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:shadow-ring-brand"
-                >
-                  <span className="block text-label-sm text-[rgba(255,255,255,0.75)]">{title}</span>
-                  <span className="block break-words text-label-lg">{contact}</span>
-                </a>
-              ) : (
-                <div className="min-w-0 flex-1">
-                  <p className="text-label-sm text-[rgba(255,255,255,0.75)]">{title}</p>
-                  <p className="text-body-sm text-[rgba(255,255,255,0.7)]">Not available yet</p>
-                </div>
-              )}
-              {href && <CopyButton onBrand done={copied === id} onClick={() => void copy(id, contact, title === "Email" ? "Email address" : `${title} number`)} label={title.toLowerCase()} />}
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="flex flex-col gap-2 border-t border-[rgba(255,255,255,0.14)] pt-4 text-body-sm text-[rgba(255,255,255,0.88)]">
-        <p className="flex items-center gap-2.5">
-          <Clock size={18} color="currentColor" className="shrink-0" /> {SUPPORT.hours}
-        </p>
-        <p className="flex items-center gap-2.5">
-          <MessageText1 size={18} color="currentColor" className="shrink-0" /> {SUPPORT.replyTime}
-        </p>
-      </div>
-
-      <nav aria-label="Quick help" className="flex flex-col gap-1 rounded-lg bg-[rgba(255,255,255,0.07)] p-2 ring-1 ring-inset ring-[rgba(255,255,255,0.12)]">
-        <p className="px-2 pb-1 pt-1 text-label-sm text-[rgba(255,255,255,0.75)]">Quick help</p>
-        {SUPPORT.quickLinks.map((l) => (
-          <Link key={l.href} href={l.href} className="flex items-center justify-between rounded-md px-2 py-2 text-label-md transition-colors hover:bg-[rgba(255,255,255,0.1)]">
-            {l.label}
-            <ArrowRight2 size={16} color="currentColor" />
-          </Link>
-        ))}
-      </nav>
-    </section>
   );
 }
 

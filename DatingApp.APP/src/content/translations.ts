@@ -91,6 +91,8 @@ export interface Translations {
     eyebrow: string;
     title: string;
     description: string;
+    /** small line above the help card title (QA Issue 4) */
+    helpEyebrow: string;
     helpTitle: string;
     helpText: string;
     helpCta: string;
@@ -343,8 +345,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: "FAQ",
       title: "Questions families ask",
       description: "Everything you need to know about safety, privacy and how matching works.",
+      helpEyebrow: "Get in touch",
       helpTitle: "Still have questions?",
-      helpText: "Call or WhatsApp our Colombo team, 9am–6pm every day.",
+      helpText: "Our support team is here to help with your account, verification or membership.",
       helpCta: "Contact support",
       items: [
         {
@@ -614,8 +617,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       eyebrow: "නිතර අසන පැන",
       title: "පවුල් නිතර අසන ප්‍රශ්න",
       description: "ආරක්ෂාව, පෞද්ගලිකත්වය සහ ගැළපීම් සිදුවන ආකාරය ගැන ඔබ දැනගත යුතු සියල්ල.",
+      helpEyebrow: "අප හා සම්බන්ධ වන්න",
       helpTitle: "තවමත් ප්‍රශ්න තිබේද?",
-      helpText: "දිනපතා පෙ.ව. 9 සිට ප.ව. 6 දක්වා කොළඹ කාර්යාලය අමතන්න හෝ WhatsApp කරන්න.",
+      helpText: "ඔබගේ ගිණුම, සත්‍යාපනය හෝ සාමාජිකත්වය ගැන උදව් කිරීමට අපගේ සහාය කණ්ඩායම සූදානම්.",
       helpCta: "සහාය අමතන්න",
       items: [
         {

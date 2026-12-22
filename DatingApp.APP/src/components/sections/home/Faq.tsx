@@ -1,18 +1,20 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { Add, Call, Minus } from "iconsax-react";
+import { Add, Minus } from "iconsax-react";
 import { cn } from "@/lib/cn";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/context/LanguageContext";
 import { FAQ } from "@/content/home";
+import { ButtonLink } from "@/components/ui/Button";
+import { SupportContactCard, type SupportChannel } from "@/components/sections/support/SupportContactCard";
 
 /**
  * Figma: 07 FAQ — two columns (Intro 400 + Accordion 816, gap 64).
  * FAQ Item: padding 24, gap 12, radius lg. Open item = brand-subtle fill +
  * border-focus, minus toggle on bg-brand; closed = plus on bg-muted.
  */
-export function Faq() {
+export function Faq({ supportChannels }: Readonly<{ supportChannels: readonly SupportChannel[] }>) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(0);
   const base = useId();
@@ -22,7 +24,7 @@ export function Faq() {
       <div className="container-page grid gap-8 lg:grid-cols-[400px_1fr] lg:gap-16">
         <div className="flex flex-col gap-8">
           <SectionHeader align="left" eyebrow={t.faq.eyebrow} title={t.faq.title} description={t.faq.description} className="max-lg:mx-auto max-lg:items-center max-lg:text-center" />
-          <HelpCard className="hidden lg:flex" />
+          <HelpCard channels={supportChannels} className="hidden lg:flex" />
         </div>
 
         <div className="reveal-stagger flex flex-col gap-4">
@@ -55,24 +57,30 @@ export function Faq() {
           })}
         </div>
 
-        <HelpCard className="lg:hidden" />
+        <HelpCard channels={supportChannels} className="lg:hidden" />
       </div>
     </section>
   );
 }
 
-/** Figma: Help card — 400 × 227, padding 24, gap 12, radius xl */
-function HelpCard({ className }: { className?: string }) {
+/**
+ * "Still have questions?" — the same wine contact card as /support (email, WhatsApp, hotline with Copy, hours and
+ * reply time from `content/support.ts`), plus Contact support → /support (QA Issue 4).
+ */
+function HelpCard({ channels, className }: Readonly<{ channels: readonly SupportChannel[]; className?: string }>) {
   const { t } = useLanguage();
-
   return (
-    <div className={cn("flex flex-col items-start gap-3 rounded-xl border border-line bg-surface-card p-6", className)}>
-      <Call size={28} color="currentColor" className="text-icon-brand" />
-      <p className="text-h6 text-ink">{t.faq.helpTitle}</p>
-      <p className="text-body-md text-ink-secondary">{t.faq.helpText}</p>
-      <a href={FAQ.help.href} className="flex h-[43px] items-center rounded-full bg-brand-subtle px-6 text-button-md text-brand-text ring-1 ring-inset ring-brand">
-        {t.faq.helpCta}
-      </a>
-    </div>
+    <SupportContactCard
+      channels={channels}
+      eyebrow={t.faq.helpEyebrow}
+      title={t.faq.helpTitle}
+      text={t.faq.helpText}
+      className={className}
+      footer={
+        <ButtonLink href={FAQ.help.href} variant="white" size="md" fullWidth>
+          {t.faq.helpCta}
+        </ButtonLink>
+      }
+    />
   );
 }

@@ -45,6 +45,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#de0547",
+  // Android Chrome: the page shrinks above the keyboard, so the chat's message box stays visible (QA Issue 7)
+  interactiveWidget: "resizes-content",
 };
 
 /** Before paint: marks JS as on (motion CSS), restores theme and language so no flash occurs. */

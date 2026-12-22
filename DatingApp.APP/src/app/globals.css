@@ -465,3 +465,9 @@
   from { clip-path: circle(0px at var(--reveal-x, 100%) var(--reveal-y, 0px)); }
   to { clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, 100%) var(--reveal-y, 0px)); }
 }
+
+/* Phones / tablets with a chat open (Messages): the chat gets the whole screen under the top menu —
+   no install banner, no floating tab bar (QA Issue 7). The class is set by app/messages/page.tsx. */
+@media (max-width: 1023.98px) {
+  html.chat-open [data-hide-in-chat] { display: none !important; }
+}

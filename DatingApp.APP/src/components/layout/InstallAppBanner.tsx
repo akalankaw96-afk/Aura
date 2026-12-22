@@ -231,6 +231,7 @@ export function InstallAppBanner() {
         <div
           role="region"
           aria-label={c.title}
+          data-hide-in-chat
           className={cn(
             "relative z-[55] overflow-hidden border-b border-line bg-[linear-gradient(90deg,var(--color-surface-card),var(--rose-100))]",
             !mobileDevice && !canInstall && "lg:hidden",

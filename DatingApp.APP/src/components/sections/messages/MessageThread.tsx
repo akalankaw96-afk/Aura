@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { ArrowDown, Danger, ShieldTick, TickCircle } from "iconsax-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { BlockedNotice } from "@/components/sections/member/ChatSafety";
-import { ContactShareCard } from "@/components/sections/member/ContactShare";
+import { ContactShareBar, ContactShareEventLine, SHARE_PRIVACY_NOTE } from "@/components/sections/member/ContactShare";
+import { ConfirmDialog } from "@/components/ui/Modal";
+import { shareOutcomes } from "./useContactShare";
 import type { ChatMessageDto, ConversationDto } from "@/services/signalrService";
 import type { ChatState } from "./useChat";
 import { CHAT_SCROLL_ATTR } from "./useChatScroll";
@@ -19,11 +21,28 @@ import { CHAT_SCROLL_ATTR } from "./useChatScroll";
 export function MessageThread({ chat, conv }: Readonly<{ chat: ChatState; conv: ConversationDto }>) {
   const { t, lang } = useLanguage();
   const { share, safety, activeBlocked } = chat;
-  // contact-share requests / answers are shown by the card, not as bubbles
-  const bubbles = chat.messages.filter((m) => !m.isContactShareRequest && !m.isContactShareAccepted);
+  // contact-share events: a request is a small item at its time (its answer changes that item); answers aren't bubbles
+  const outcomes = useMemo(() => shareOutcomes(chat.messages, share.shareStatus), [chat.messages, share.shareStatus]);
+  const items = chat.messages.filter((m) => !m.isContactShareAccepted && !m.isContactShareDeclined && !m.isContactShareCancelled);
+  // my request is on its way but its message hasn't arrived yet → show it at the end meanwhile
+  const pendingShown = [...outcomes.entries()].some(([id, o]) => o === "pending" && items.find((m) => m.id === id)?.isMe);
+  const showOptimisticRequest = share.shareStatus === "sent" && !pendingShown;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* contact request received / details shared — small bar under the header (QA Issue 9) */}
+      {!activeBlocked && (
+        <ContactShareBar
+          status={share.shareStatus}
+          name={conv.partnerName}
+          partnerPhone={share.partnerPhone}
+          myPhone={chat.myPhone}
+          open={share.barOpen}
+          onToggle={share.toggleBar}
+          onAccept={share.accept}
+          onDecline={share.decline}
+        />
+      )}
       <div
         ref={chat.scroll.scrollRef}
         onScroll={chat.scroll.onScroll}
@@ -41,28 +60,40 @@ export function MessageThread({ chat, conv }: Readonly<{ chat: ChatState; conv: 
             <span className="rounded-full bg-surface-subtle px-3 py-1 text-caption text-ink-tertiary">{lang === "si" ? "අද" : "Today"}</span>
           </div>
 
-          {bubbles.map((m) => (
-            <MessageBubble key={m.id} message={m} />
-          ))}
-
-          {/* Share contact details — request / response / result card */}
-          <ContactShareCard
-            ref={share.shareCardRef}
-            status={share.shareStatus}
-            name={conv.partnerName}
-            partnerPhone={share.partnerPhone}
-            myPhone={chat.myPhone}
-            onAccept={share.accept}
-            onDecline={share.decline}
-            onCancel={share.cancel}
-            onRequest={share.request}
-          />
+          {items.map((m) =>
+            m.isContactShareRequest ? (
+              <ContactShareEventLine
+                key={m.id}
+                mine={!!m.isMe}
+                outcome={outcomes.get(m.id) ?? "cancelled"}
+                name={conv.partnerName}
+                sentAt={m.sentAt}
+                onCancel={share.cancel}
+                onRespond={share.openBar}
+              />
+            ) : (
+              <MessageBubble key={m.id} message={m} />
+            ),
+          )}
+          {showOptimisticRequest && (
+            <ContactShareEventLine mine outcome="pending" name={conv.partnerName} onCancel={share.cancel} onRespond={share.openBar} />
+          )}
         </div>
 
         {activeBlocked && (
           <BlockedNotice name={conv.partnerName} onReport={safety.reportMember} onUnblock={() => safety.unblock(conv.conversationId)} />
         )}
       </div>
+
+      {/* the step before sending: what will be shared */}
+      <ConfirmDialog
+        open={share.confirmOpen}
+        title={`Share contact details with ${conv.partnerName.split(" ")[0] || conv.partnerName}?`}
+        description={`If they accept, you’ll both see each other’s mobile and WhatsApp numbers, in this chat only. ${SHARE_PRIVACY_NOTE}`}
+        confirmLabel="Send request"
+        onConfirm={() => void share.request()}
+        onCancel={share.closeConfirm}
+      />
 
       {chat.scroll.hasNewMessage && (
         <Button

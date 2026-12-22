@@ -1,16 +1,15 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { Crown1, TickCircle } from "iconsax-react";
-import { cn } from "@/lib/cn";
+import { PlanCard } from "@/components/cards/PlanCard";
+import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/context/LanguageContext";
 import { PRICING } from "@/content/home";
 
 /**
- * Figma: 06 Pricing — padding 96/80, gap 48. Three Pricing Cards
- * (384 × 458, padding 32, gap 24, radius xl). Gold = bg-brand-strong.
+ * Figma: 06 Pricing — padding 96/80, gap 48. Three Pricing Cards (shared `PlanCard`, the same card and hover
+ * animation as the Plans page — QA Issue 3). Gold = bg-brand-strong.
  * Mobile: Gold first (Figma: Home — Mobile 390).
  */
 export function Pricing() {
@@ -59,45 +58,24 @@ export function Pricing() {
                 : p.cta;
 
             return (
-              <article
+              <PlanCard
                 key={p.id}
-                className={cn(
-                  "flex flex-col gap-6 rounded-xl p-8 hover:-translate-y-1.5 hover:shadow-xl",
-                  gold ? "order-first bg-brand-strong text-ink-on-brand shadow-xl md:order-none" : "border border-line bg-surface-card shadow-sm"
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-h5">{name}</h3>
-                  {gold && (
-                    <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-premium-bg px-2 text-label-sm text-premium-fg">
-                      <Crown1 size={14} color="currentColor" /> {lang === "si" ? "වඩාත් ජනප්‍රියයි" : "Most popular"}
-                    </span>
-                  )}
-                </div>
-                <p className={cn("text-body-md", gold ? "text-ink-on-brand" : "text-ink-secondary")}>{desc}</p>
-                <ul className="flex flex-col gap-3">
-                  {features.map((f) => (
-                    <li key={f} className={cn("flex items-center gap-2 text-body-md", gold ? "text-ink-on-brand" : "text-ink")}>
-                      <TickCircle size={20} color="currentColor" className={gold ? "text-ink-on-brand" : "text-success-fg"} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <div className={cn("h-px", gold ? "bg-brand" : "bg-line")} />
-                <p className="flex items-baseline gap-1">
-                  <span className="text-h1">{p.price}</span>
-                  <span className={cn("text-body-md", gold ? "text-ink-on-brand" : "text-ink-secondary")}>{period}</span>
-                </p>
-                <Link
-                  href={p.href}
-                  className={cn(
-                    "flex h-[43px] items-center justify-center rounded-full px-6 text-button-md transition-shadow",
-                    gold ? "bg-brand-subtle text-brand-text hover:shadow-lg" : "bg-brand-gradient text-ink-on-brand hover:shadow-glow"
-                  )}
-                >
-                  {ctaText}
-                </Link>
-              </article>
+                headingLevel="h3"
+                // phones: Gold first (Figma: Home — Mobile 390)
+                className={gold ? "order-first md:order-none" : undefined}
+                name={name}
+                featured={gold}
+                popularLabel={lang === "si" ? "වඩාත් ජනප්‍රියයි" : "Most popular"}
+                description={desc}
+                features={features}
+                price={p.price}
+                period={period}
+                action={
+                  <ButtonLink href={p.href} fullWidth size="md" variant={gold ? "white" : "primary"}>
+                    {ctaText}
+                  </ButtonLink>
+                }
+              />
             );
           })}
         </div>

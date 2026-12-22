@@ -11,6 +11,7 @@ import type { ChatMessageDto } from "@/services/signalrService";
  *  - a new message while I'm at the newest one → follow it
  *  - a new message while I'm reading older ones → keep my place, show "New message"
  *  - typing, read receipts and other updates → never move anything
+ *  - the area gets shorter or taller (contact bar opens, phone keyboard) → stay at the newest message if I was there
  */
 const NEAR_BOTTOM_PX = 120;
 /** marks the chat's scroll area, so other parts (contact-share card) can scroll inside it too */
@@ -57,6 +58,17 @@ export function useChatScroll(messages: ChatMessageDto[], conversationId: string
     lastIdRef.current = null;
     atBottomRef.current = true;
     setHasNewMessage(false);
+  }, [conversationId]);
+
+  // keep my place when the area is resized: pinned to the newest message if I was there
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (atBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [conversationId]);
 
   // react only when the newest message changes (not on typing, read receipts or edits)

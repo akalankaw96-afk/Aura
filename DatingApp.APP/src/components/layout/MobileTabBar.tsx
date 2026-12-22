@@ -56,10 +56,11 @@ export function MobileTabBar() {
   return (
     <>
       {/* spacer (footer colour — every member page ends with the Footer) so content can scroll clear of the bar */}
-      <div aria-hidden className="h-[calc(96px+env(safe-area-inset-bottom))] bg-gray-900 lg:hidden" />
+      <div aria-hidden data-hide-in-chat className="h-[calc(96px+env(safe-area-inset-bottom))] bg-gray-900 lg:hidden" />
 
       <nav
         aria-label="Member"
+        data-hide-in-chat
         className="tabbar-in fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[460px] lg:hidden"
       >
         <div

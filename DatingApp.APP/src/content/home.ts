@@ -183,9 +183,9 @@ export const FAQ = {
   description: "Everything you need to know about safety, privacy and how matching works.",
   help: {
     title: "Still have questions?",
-    text: "Call or WhatsApp our Colombo team, 9am–6pm every day.",
+    text: "Our support team is here to help with your account, verification or membership.",
     cta: "Contact support",
-    href: "tel:+94112345678",
+    href: "/support",
   },
   items: [
     {

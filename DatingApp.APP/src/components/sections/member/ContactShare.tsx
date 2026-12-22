@@ -1,22 +1,32 @@
 "use client";
 
-import React from "react";
-import { Call, CallCalling, Clock, CloseCircle, ShieldTick, TickCircle, Whatsapp } from "iconsax-react";
+import React, { useState } from "react";
+import { ArrowDown2, Call, CallCalling, Clock, CloseCircle, ShieldTick, TickCircle, Whatsapp } from "iconsax-react";
 import { Button } from "@/components/ui/Button";
+import { CopyButton, useCopy } from "@/components/ui/CopyButton";
 import { cn } from "@/lib/cn";
 
 /**
- * Share contact details — mutual consent (docs/UI_UX_GUIDELINES.md).
- *  1. A member taps "Share contact" in the chat header → request card appears in the thread ("sent").
- *  2. The other member sees the request card with Accept & share · Not now ("received").
- *  3. Accepted → both see each other's mobile + WhatsApp, on this conversation only ("accepted").
- *  4. Declined → the requester sees a gentle note and can keep chatting; they may ask again later.
+ * Share contact details — mutual consent (docs/UI_UX_GUIDELINES.md; QA Issues 5, 6, 9 — 2026-12-22).
+ *  1. "Share contact" in the chat header → a short confirm (what is shared) → request sent. While it waits the
+ *     button says "Request sent" and is disabled (the server also refuses a second request).
+ *  2. The requester sees a small "Contact request sent" item in the chat, at the time it was sent, with
+ *     Cancel request (also in the ⋯ menu). It scrolls with the messages and later turns into a grey
+ *     "Request cancelled / declined" line or a green "Contact details shared" line.
+ *  3. The other member sees a small bar under the chat header: Not now · Accept; tap to read what is shared.
+ *  4. Accepted → a green bar in the same place for both members; tap for the number, Copy, Call and WhatsApp.
  * Only mobile/WhatsApp numbers are exchanged — never e-mail or address.
  */
 export type ContactShareStatus = "none" | "sent" | "received" | "accepted" | "declined-by-them" | "declined-by-me";
+/** what became of one request in the chat */
+export type ShareOutcome = "pending" | "cancelled" | "declined" | "accepted";
 
 const wa = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
+const firstName = (name: string) => name.split(" ")[0] || name;
+const timeOf = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+
+export const SHARE_PRIVACY_NOTE = "Only mobile and WhatsApp numbers are shared, never your email or address.";
 
 /* ── Chat header action ─────────────────────────────────────────── */
 export function ContactShareHeaderAction({
@@ -28,7 +38,7 @@ export function ContactShareHeaderAction({
   status: ContactShareStatus;
   phone: string;
   onRequest: () => void;
-  /** scrolls to the request card */
+  /** opens the contact bar under the header */
   onRespond: () => void;
 }) {
   if (status === "accepted") {
@@ -83,127 +93,182 @@ export function contactShareMenuLabel(status: ContactShareStatus, phone: string)
   }
 }
 
-/* ── In-thread card ─────────────────────────────────────────────── */
-export const ContactShareCard = React.forwardRef<
-  HTMLDivElement,
-  {
-    status: ContactShareStatus;
-    name: string;
-    partnerPhone: string;
-    myPhone: string;
-    onAccept: () => void;
-    onDecline: () => void;
-    onCancel: () => void;
-    onRequest: () => void;
+/* ── Small item in the chat timeline (QA Issue 6) ───────────────── */
+export function ContactShareEventLine({
+  mine,
+  outcome,
+  name,
+  sentAt,
+  onCancel,
+  onRespond,
+}: Readonly<{
+  /** I sent the request */
+  mine: boolean;
+  outcome: ShareOutcome;
+  name: string;
+  sentAt?: string;
+  onCancel: () => void;
+  onRespond: () => void;
+}>) {
+  const first = firstName(name);
+  const time = timeOf(sentAt);
+
+  if (outcome === "pending") {
+    return (
+      <div role="status" className="mx-auto flex w-fit max-w-full animate-pop-in items-center gap-2.5 rounded-2xl border border-line bg-surface-card py-1.5 pl-1.5 pr-3 shadow-xs">
+        <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-icon-brand">
+          <Clock size={16} color="currentColor" />
+        </span>
+        <p className="min-w-0 text-body-sm text-ink">
+          {mine ? `Contact request sent to ${first}` : `${first} asked to share contacts`}
+          {time && <span className="whitespace-nowrap text-ink-tertiary"> · {time}</span>}
+        </p>
+        <button
+          type="button"
+          onClick={mine ? onCancel : onRespond}
+          className="shrink-0 rounded-full px-1 text-label-sm text-brand-text hover:underline focus-visible:outline-none focus-visible:shadow-ring-brand"
+        >
+          {mine ? "Cancel request" : "Respond"}
+        </button>
+      </div>
+    );
   }
->(function ContactShareCard({ status, name, partnerPhone, myPhone, onAccept, onDecline, onCancel, onRequest }, ref) {
-  if (status === "none") return null;
-  const first = name.split(" ")[0] || name;
+
+  const text =
+    outcome === "accepted"
+      ? "Contact details shared"
+      : outcome === "cancelled"
+        ? mine
+          ? "Request cancelled"
+          : `${first} cancelled the request`
+        : mine
+          ? "Request declined"
+          : "You declined the request";
+  return (
+    <p
+      className={cn(
+        "mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-caption",
+        outcome === "accepted" ? "bg-success-bg text-success-fg" : "bg-surface-subtle text-ink-tertiary",
+      )}
+    >
+      {outcome === "accepted" ? <TickCircle size={14} color="currentColor" variant="Bold" /> : <CloseCircle size={14} color="currentColor" />}
+      {text}
+      {time && <span className="opacity-80">· {time}</span>}
+    </p>
+  );
+}
+
+/* ── Small bar under the chat header (QA Issue 9) ───────────────── */
+export function ContactShareBar({
+  status,
+  name,
+  partnerPhone,
+  myPhone,
+  open,
+  onToggle,
+  onAccept,
+  onDecline,
+}: Readonly<{
+  status: ContactShareStatus;
+  name: string;
+  partnerPhone: string;
+  myPhone: string;
+  open: boolean;
+  onToggle: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
+}>) {
+  const { copied, copy } = useCopy();
+  const [busy, setBusy] = useState(false);
+  if (status !== "received" && status !== "accepted") return null;
+  const first = firstName(name);
+  const accepted = status === "accepted";
+  const panelId = `contact-bar-${accepted ? "shared" : "request"}`;
+
+  const run = async (fn: () => void | Promise<void>) => {
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <div ref={ref} className="mx-auto w-full max-w-md scroll-mt-6 animate-pop-in" role="status" aria-live="polite">
-      <div
-        className={cn(
-          "flex flex-col gap-3 rounded-xl border p-4 shadow-xs",
-          status === "accepted" ? "border-success-fg bg-success-bg" : status === "received" ? "border-brand bg-brand-subtle" : "border-line bg-surface-card",
-        )}
-      >
-        {/* header */}
-        <div className="flex items-start gap-3">
-          <span
-            className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-              status === "accepted" ? "bg-surface-card text-success-fg" : status.startsWith("declined") ? "bg-surface-subtle text-ink-tertiary" : "bg-surface-card text-icon-brand",
-            )}
+    <div className="shrink-0 border-b border-line px-2 py-2 sm:px-6">
+      <div className={cn("animate-pop-in rounded-lg ring-1 ring-inset", accepted ? "bg-success-bg ring-success-fg/30" : "bg-brand-subtle ring-brand/30")}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 py-1.5 pl-2 pr-1.5">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls={panelId}
+            // phones: the text gets the whole first line, the buttons go under it
+            className="flex min-h-9 min-w-0 flex-1 basis-full items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:shadow-ring-brand sm:basis-0"
           >
-            {status === "accepted" ? (
-              <TickCircle size={22} color="currentColor" variant="Bold" />
-            ) : status === "sent" ? (
-              <Clock size={22} color="currentColor" />
-            ) : status.startsWith("declined") ? (
-              <CloseCircle size={22} color="currentColor" />
-            ) : (
-              <CallCalling size={22} color="currentColor" />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-label-md text-ink">
-              {status === "received" && `${first} wants to share contact details`}
-              {status === "sent" && `Contact request sent to ${first}`}
-              {status === "accepted" && "Contact details shared"}
-              {status === "declined-by-them" && `${first} isn’t ready to share yet`}
-              {status === "declined-by-me" && "You chose not to share for now"}
-            </p>
-            <p className="mt-0.5 text-body-sm text-ink-secondary">
-              {status === "received" && `If you accept, you’ll swap mobile and WhatsApp numbers with ${first}, only with ${first}.`}
-              {status === "sent" && `We’ll show both numbers here as soon as ${first} accepts. Keep chatting meanwhile.`}
-              {status === "accepted" && `You and ${first} can now call or WhatsApp each other.`}
-              {status === "declined-by-them" && "No worries, keep getting to know each other here. You can ask again later."}
-              {status === "declined-by-me" && `${first} won’t see your number. You can share any time from the chat header.`}
-            </p>
-          </div>
+            <span aria-hidden className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-card", accepted ? "text-success-fg" : "text-icon-brand")}>
+              {accepted ? <TickCircle size={18} color="currentColor" variant="Bold" /> : <CallCalling size={18} color="currentColor" />}
+            </span>
+            <span className={cn("min-w-0 truncate text-label-md", accepted ? "text-success-fg" : "text-ink")}>
+              {accepted ? "Contact details shared" : `${first} wants to share contacts`}
+            </span>
+            <ArrowDown2 size={16} color="currentColor" className={cn("shrink-0 text-ink-tertiary transition-transform duration-200", open && "rotate-180")} />
+          </button>
+          {!accepted && (
+            <div className="ml-auto flex shrink-0 gap-2">
+              <Button variant="outline" size="sm" disabled={busy} onClick={() => void run(onDecline)}>
+                Not now
+              </Button>
+              <Button size="sm" loading={busy} onClick={() => void run(onAccept)} leftIcon={<TickCircle size={16} color="currentColor" />}>
+                Accept
+              </Button>
+            </div>
+          )}
         </div>
 
-        {/* accepted: both numbers */}
-        {status === "accepted" && (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-card px-3 py-2.5">
-              <div className="min-w-0">
-                <p className="text-caption text-ink-tertiary">{first}’s mobile &amp; WhatsApp</p>
-                <p className="text-label-lg text-ink">{partnerPhone}</p>
+        {open && (
+          <div id={panelId} className="animate-fade-up border-t border-line/60 px-3 pb-3 pt-2.5">
+            {accepted ? (
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-card px-3 py-2.5">
+                  <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                    <p className="text-caption text-ink-tertiary">{first}’s mobile &amp; WhatsApp</p>
+                    <p className="whitespace-nowrap text-label-lg text-ink">{partnerPhone || "Shown once it loads"}</p>
+                  </div>
+                  {partnerPhone && (
+                    <div className="ml-auto flex items-center gap-2">
+                      <CopyButton done={copied === "phone"} onClick={() => void copy("phone", partnerPhone, "Number")} label="number" />
+                      <a
+                        href={tel(partnerPhone)}
+                        aria-label={`Call ${first}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:shadow-ring-brand"
+                      >
+                        <Call size={18} color="currentColor" />
+                      </a>
+                      <a
+                        href={wa(partnerPhone)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex h-9 items-center gap-1.5 rounded-full bg-success-fg px-3.5 text-button-sm text-ink-on-brand transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:shadow-ring-brand"
+                      >
+                        <Whatsapp size={16} color="currentColor" variant="Bold" /> WhatsApp
+                      </a>
+                    </div>
+                  )}
+                </div>
+                {myPhone && <p className="text-caption text-ink-tertiary">Your number {myPhone} was shared with {first}.</p>}
               </div>
-              <div className="flex gap-2">
-                <a
-                  href={tel(partnerPhone)}
-                  aria-label={`Call ${first}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:shadow-ring-brand"
-                >
-                  <Call size={18} color="currentColor" />
-                </a>
-                <a
-                  href={wa(partnerPhone)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-10 items-center gap-1.5 rounded-full bg-success-fg px-4 text-button-sm text-ink-on-brand transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:shadow-ring-brand"
-                >
-                  <Whatsapp size={18} color="currentColor" variant="Bold" /> WhatsApp
-                </a>
+            ) : (
+              <div className="flex flex-col gap-1.5 text-body-sm text-ink-secondary">
+                <p>If you accept, you and {first} will see each other’s mobile and WhatsApp numbers, in this chat only.</p>
+                <p className="flex items-center gap-1.5 text-caption text-ink-tertiary">
+                  <ShieldTick size={14} color="currentColor" className="shrink-0" /> {SHARE_PRIVACY_NOTE}
+                </p>
               </div>
-            </div>
-            <p className="text-caption text-ink-tertiary">Your number {myPhone} was shared with {first}.</p>
+            )}
           </div>
-        )}
-
-        {/* actions */}
-        {status === "received" && (
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            {/* stacked on phones (full width), side by side from sm — flex-1 only in the row layout */}
-            <Button variant="outline" size="sm" className="w-full sm:w-auto sm:flex-1" onClick={onDecline}>
-              Not now
-            </Button>
-            <Button size="sm" className="w-full sm:w-auto sm:flex-1" onClick={onAccept} leftIcon={<TickCircle size={16} color="currentColor" />}>
-              Accept &amp; share
-            </Button>
-          </div>
-        )}
-        {status === "sent" && (
-          <Button variant="ghost" size="sm" className="self-start" onClick={onCancel}>
-            Cancel request
-          </Button>
-        )}
-        {status === "declined-by-me" && (
-          <Button variant="outline" size="sm" className="self-start" onClick={onRequest} leftIcon={<CallCalling size={16} color="currentColor" />}>
-            Share my contact
-          </Button>
-        )}
-
-        {status !== "accepted" && (
-          <p className="flex items-center gap-1.5 text-caption text-ink-tertiary">
-            <ShieldTick size={14} color="currentColor" className="shrink-0" />
-            Only mobile &amp; WhatsApp numbers are shared, never your email or address.
-          </p>
         )}
       </div>
     </div>
   );
-});
+}

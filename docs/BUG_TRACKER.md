@@ -38,6 +38,7 @@ Baseline: 22 issues found during the analysis on 2026-11-11 (5 critical · 6 hig
 | BUG-022 | Low | Docs | Root `README.md` status section is out of date | Closed (verified 2026-11-14) | 01 |
 | BUG-023 | High | API · Data | Registration saved made-up data: fake `phone_…@auramatrimony.lk` e-mails, account name stuck at "New member", unverified sign-ups could log in and blocked the number, profession / education / height / religion defaults, age instead of birth date, SVG avatars stored in `PhotoUrl`, 9,000-value random profile codes, untrimmed text | Closed (verified 2026-11-14) | 01 |
 | BUG-024 | High | Web · Messages | Chat screen scrolls by itself when the other member types or sends (QA Issue 8) | Fixed (awaiting verification) 2026-12-22 — only the chat area scrolls; test on two devices | 05 |
+| BUG-025 | Medium | Web · Messages | Contact request card pinned to the bottom of the chat, covers messages on phones; double tap could send twice (QA Issues 5, 6, 9) | Fixed (awaiting verification) 2026-12-22 — request item in the chat, bar under the header | 05 |
 
 **2026-11-13 — branch `S01-api-auth`:** fixes for BUG-001/002/003/006/007/008/013/015/018 are in the code
 (see `CHANGELOG.md`). They move to **Verified** once `dotnet build`, the `InitialCreate` migration and the auth
@@ -172,3 +173,12 @@ BUG-014 web client and `ProfileService`/`ContentService` no longer serve mock da
   newest message; someone reading older messages keeps their place and gets a "New message" button.
 - **Fix:** 2026-12-22 `useChatScroll` (container `scrollTo`, newest-message check), typing in the header. Verify on
   Android Chrome, iPhone Safari and desktop with two accounts.
+
+### BUG-025 — Contact sharing card pinned to the bottom of the chat (Medium)
+- **Where:** `sections/member/ContactShare.tsx` (`ContactShareCard`), `MessageThread.tsx`, `useContactShare.ts`.
+- **What:** the request / answer / shared card was always drawn after the last message, so new messages appeared above
+  it; on phones it covered most of the chat and its buttons could sit under the message box. The request was sent
+  before the state changed, so a fast double tap could try twice.
+- **Fix:** 2026-12-22 request as a chat item at its time (`ContactShareEventLine`), received / shared as a bar under the
+  header (`ContactShareBar`), confirm before sending, in-flight guard. Verify with two accounts: send, cancel (card and
+  ⋯ menu), decline, accept, refresh, second device.

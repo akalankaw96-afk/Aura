@@ -19,9 +19,12 @@ export function ChatActionMenu({
   onBlock,
   onReport,
   compactItems = [],
+  extraItems = [],
   trigger,
 }: {
   muted: boolean;
+  /** items shown on every screen size, above Mute (e.g. "Cancel contact request" — QA Issue 6) */
+  extraItems?: { key: string; label: string; onClick: () => void; icon?: React.ReactNode }[];
   /** extra items shown only on small screens (header buttons that don't fit on phones) */
   compactItems?: { key: string; label: string; onClick: () => void }[];
   onViewProfile?: () => void;
@@ -82,6 +85,7 @@ export function ChatActionMenu({
               <div className="my-1 h-px bg-line" />
             </div>
           )}
+          {extraItems.map((c, i) => item(c.icon ?? <Call size={18} color="currentColor" />, c.label, c.onClick, false, i))}
           {onViewProfile && item(<User size={18} color="currentColor" />, t.messages.viewProfile, onViewProfile, false, 0)}
           {item(
             muted ? <VolumeHigh size={18} color="currentColor" /> : <VolumeSlash size={18} color="currentColor" />,
