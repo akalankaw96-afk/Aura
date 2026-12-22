@@ -128,8 +128,9 @@ export function ProfileView({
                 {backTo === "home" ? "Home" : backTo === "dashboard" ? "Dashboard" : "Search proposals"}
               </button>
               <span>/</span>
-              <span aria-current="page" className="font-semibold text-brand-text">
-                {selected.id}
+              {/* public name, like the heading on the right; ID when there is no public name (QA Issue 1) */}
+              <span aria-current="page" className="min-w-0 truncate font-semibold text-brand-text">
+                {selected.name || selected.id}
               </span>
             </nav>
             <BackButton label={backTo === "home" ? "Back to home" : backTo === "dashboard" ? "Back to dashboard" : "Back to results"} onClick={onBack} />
@@ -170,14 +171,13 @@ export function ProfileView({
           <label className="mb-1 flex h-11 shrink-0 items-center gap-2 rounded-[12px] bg-surface-subtle px-3.5 text-ink-tertiary focus-within:ring-2 focus-within:ring-brand-focus">
             <SearchNormal1 size={18} color="currentColor" />
             <span className="sr-only">Find in results</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find by ID, city or profession" className="w-full bg-transparent text-body-sm text-ink outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find by name, ID, city or profession" className="w-full bg-transparent text-body-sm text-ink outline-none" />
           </label>
           <p className="px-1 pb-1 text-caption text-ink-tertiary">{list.length} proposals in your search</p>
           <div ref={listRef} className="-mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto px-1 scrollbar-none">
             {list.length === 0 && <p className="px-3 py-10 text-center text-body-sm text-ink-tertiary">No proposals match “{query}”.</p>}
             {list.map((p) => {
               const on = p.id === selected.id;
-              const x = extrasById[p.id];
               return (
                 <button
                   key={p.id}
@@ -191,8 +191,10 @@ export function ProfileView({
                 >
                   <Photo p={p} className="h-14 w-14 rounded-full" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className={cn("flex items-center gap-1.5 text-label-lg", on ? "text-brand-text" : "text-ink")}>
-                      {p.id} <Verify size={14} color="currentColor" variant="Bold" className="text-icon-brand" />
+                    {/* public name (ID when none — QA Issue 1); a long name is cut, the tick stays */}
+                    <span className={cn("flex min-w-0 items-center gap-1.5 text-label-lg", on ? "text-brand-text" : "text-ink")}>
+                      <span className="truncate">{p.name || p.id}</span>
+                      {p.verified !== false && <Verify size={14} color="currentColor" variant="Bold" className="shrink-0 text-icon-brand" />}
                     </span>
                     <span className="truncate text-body-sm text-ink-secondary">
                       {p.age} yrs · {p.profession}
@@ -201,7 +203,6 @@ export function ProfileView({
                       <Flag country={p.country} /> {p.location}
                     </span>
                   </span>
-                  {x && <span className="shrink-0 rounded-full bg-success-bg px-2 py-0.5 text-label-sm text-success-fg">{x.match}%</span>}
                 </button>
               );
             })}

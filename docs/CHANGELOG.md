@@ -142,6 +142,12 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   TD-32 moves to Sprint 06. See `SPRINT_PLAN.md`.
 
 ### Fixed
+- 2026-12-22 — **Profile page results list: public names, no empty badge (QA Issues 1 + 2).** Each card in the list
+  on `/search?id=…` shows the member's public name (the same as the heading on the right) instead of the profile ID;
+  a member with no public name shows the ID. Long names are cut with "…" and the verified tick always stays (it now
+  also follows `verified`, like the heading). The breadcrumb shows the name too. The search box ("Find by name, ID,
+  city or profession") still finds profiles by ID; the ID stays under Basic details. The green badge that showed only
+  "%" is removed from every card. File: `components/sections/search/ProfileView.tsx`. Preview: canvas page Issues 1 + 2.
 - 2026-12-22 — **Chat no longer jumps when the other member types (QA Issue 8, BUG-024).** Every update — also
   "typing…" and read receipts — called `scrollIntoView`, which on phones scrolled the whole page. Now only the chat
   area scrolls (new `components/sections/messages/useChatScroll.ts`, 5 tests): opening a chat starts at the newest
