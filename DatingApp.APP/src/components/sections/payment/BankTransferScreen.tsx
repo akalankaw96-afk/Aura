@@ -90,7 +90,6 @@ export function BankTransferScreen() {
   const [methods, setMethods] = useState<PaymentMethods>({ accounts: BANK_ACCOUNTS, qrCodes: PAYMENT_QR });
   const [underReview, setUnderReview] = useState<Payment | null>(null);
   const [rejected, setRejected] = useState<Payment | null>(null);
-  const [replacing, setReplacing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const uploadRef = useRef<HTMLElement>(null);
@@ -137,7 +136,8 @@ export function BankTransferScreen() {
     window.setTimeout(() => setFlash(false), 2200);
   };
 
-  const showSubmitted = underReview && !replacing;
+  // a receipt waiting for review: only the "thank you" card (no "Upload a different receipt" — owner, 2026-12-22)
+  const showSubmitted = !!underReview;
 
   return (
     <MemberShell
@@ -147,7 +147,7 @@ export function BankTransferScreen() {
       subtitle={`Pay by bank transfer, then upload your receipt. We’ll ${isBoost ? "promote your profile" : "activate your plan"} as soon as we confirm it.`}
     >
       {showSubmitted ? (
-        <SubmittedCard pending={toPending(underReview)} onReplace={() => setReplacing(true)} />
+        <SubmittedCard pending={toPending(underReview)} />
       ) : (
         <div className="flex flex-col gap-10">
           {loadError && (
@@ -182,7 +182,6 @@ export function BankTransferScreen() {
             onDone={(p) => {
               setUnderReview(p);
               setOrder(p);
-              setReplacing(false);
               setRejected(null);
               toast.success("Receipt sent", isBoost ? "We’ll check it and promote your profile." : "We’ll check it and activate your plan.");
               window.scrollTo({ top: 0, behavior: "smooth" });
@@ -796,7 +795,7 @@ function StepMark({ done, current }: Readonly<{ done: boolean; current?: boolean
   return <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-label-sm text-ink-tertiary">3</span>;
 }
 
-function SubmittedCard({ pending, onReplace }: Readonly<{ pending: Pending; onReplace: () => void }>) {
+function SubmittedCard({ pending }: Readonly<{ pending: Pending }>) {
   const steps = [
     { label: "Receipt received", done: true },
     { label: "Our team checks the payment", done: false, current: true },
@@ -837,14 +836,9 @@ function SubmittedCard({ pending, onReplace }: Readonly<{ pending: Pending; onRe
         </div>
       </dl>
 
-      <div className="flex w-full flex-col gap-3 sm:flex-row">
-        <ButtonLink href="/dashboard" size="md" className="sm:flex-1">
-          Back to dashboard
-        </ButtonLink>
-        <Button variant="outline" size="md" className="sm:flex-1" onClick={onReplace}>
-          Upload a different receipt
-        </Button>
-      </div>
+      <ButtonLink href="/dashboard" size="md" fullWidth>
+        Back to dashboard
+      </ButtonLink>
       <p className="text-body-xs text-ink-tertiary">
         Something wrong?{" "}
         <Link href="/support" className="font-semibold text-brand-text underline-offset-4 hover:underline">

@@ -55,6 +55,9 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   `@testing-library/{react,dom,jest-dom,user-event}`.
 
 ### Changed
+- 2026-12-22 — **Payment: no "Upload a different receipt" after sending one.** Once a receipt is waiting for review the
+  "Thank you, your receipt is with us" card shows only **Back to dashboard** (full width) and "Something wrong? Contact
+  support". A rejected receipt still opens the upload step again. File: `sections/payment/BankTransferScreen.tsx`.
 - 2026-12-22 — **Login: a wrong password shows only a toast.** "Login failed" with the message and "You have N attempts
   left" appears as an error toast that closes by itself; no box above the form, no message under the password field and
   no reset link in it ("Forgot password?" under the field is unchanged). The "account locked" box with its countdown and
