@@ -135,7 +135,7 @@ export function useContactShare(activeConv: ConversationDto | undefined, current
     const r = await signalrService.acceptContactShare(convId, currentProfileId, activeConv.partnerProfileId);
     if (r.ok) {
       setBarOpen(true); // show the number straight away
-      toast.success("Contact details shared", `You can now call or WhatsApp ${activeConv.partnerName.split(" ")[0]}.`);
+      toast.success("Contact details shared", `You can now call ${activeConv.partnerName.split(" ")[0]}.`);
       return;
     }
     setShare(convId, "received");

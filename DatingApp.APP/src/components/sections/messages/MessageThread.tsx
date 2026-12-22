@@ -89,7 +89,7 @@ export function MessageThread({ chat, conv }: Readonly<{ chat: ChatState; conv: 
       <ConfirmDialog
         open={share.confirmOpen}
         title={`Share contact details with ${conv.partnerName.split(" ")[0] || conv.partnerName}?`}
-        description={`If they accept, you’ll both see each other’s mobile and WhatsApp numbers, in this chat only. ${SHARE_PRIVACY_NOTE}`}
+        description={`If they accept, you’ll both see each other’s mobile numbers, in this chat only. ${SHARE_PRIVACY_NOTE}`}
         confirmLabel="Send request"
         onConfirm={() => void share.request()}
         onCancel={share.closeConfirm}

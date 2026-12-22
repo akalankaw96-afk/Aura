@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowDown2, Call, CallCalling, Clock, CloseCircle, ShieldTick, TickCircle, Whatsapp } from "iconsax-react";
-import { Button } from "@/components/ui/Button";
+import { ArrowDown2, Call, CallCalling, Clock, CloseCircle, ShieldTick, TickCircle } from "iconsax-react";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { CopyButton, useCopy } from "@/components/ui/CopyButton";
 import { cn } from "@/lib/cn";
 
@@ -14,19 +14,19 @@ import { cn } from "@/lib/cn";
  *     Cancel request (also in the ⋯ menu). It scrolls with the messages and later turns into a grey
  *     "Request cancelled / declined" line or a green "Contact details shared" line.
  *  3. The other member sees a small bar under the chat header: Not now · Accept; tap to read what is shared.
- *  4. Accepted → a green bar in the same place for both members; tap for the number, Copy, Call and WhatsApp.
- * Only mobile/WhatsApp numbers are exchanged — never e-mail or address.
+ *  4. Accepted → a green bar in the same place for both members; tap for the number with Copy and Call.
+ * Only mobile numbers are exchanged — never e-mail or address. No WhatsApp button: a number may not be on WhatsApp
+ * (owner, 2026-12-22), so members get a plain call (the kit's Button) and can copy the number.
  */
 export type ContactShareStatus = "none" | "sent" | "received" | "accepted" | "declined-by-them" | "declined-by-me";
 /** what became of one request in the chat */
 export type ShareOutcome = "pending" | "cancelled" | "declined" | "accepted";
 
-const wa = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 const firstName = (name: string) => name.split(" ")[0] || name;
 const timeOf = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 
-export const SHARE_PRIVACY_NOTE = "Only mobile and WhatsApp numbers are shared, never your email or address.";
+export const SHARE_PRIVACY_NOTE = "Only mobile numbers are shared, never your email or address.";
 
 /* ── Chat header action ─────────────────────────────────────────── */
 export function ContactShareHeaderAction({
@@ -47,13 +47,11 @@ export function ContactShareHeaderAction({
         <TickCircle size={16} color="currentColor" variant="Bold" />
         <span className="whitespace-nowrap">{phone}</span>
         <a
-          href={wa(phone)}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`WhatsApp ${phone}`}
+          href={tel(phone)}
+          aria-label={`Call ${phone}`}
           className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-card text-success-fg transition-colors hover:bg-success-fg hover:text-ink-on-brand focus-visible:outline-none focus-visible:shadow-ring-brand"
         >
-          <Whatsapp size={16} color="currentColor" variant="Bold" />
+          <Call size={16} color="currentColor" />
         </a>
       </div>
     );
@@ -83,7 +81,7 @@ export function ContactShareHeaderAction({
 export function contactShareMenuLabel(status: ContactShareStatus, phone: string) {
   switch (status) {
     case "accepted":
-      return `WhatsApp ${phone}`;
+      return `Call ${phone}`;
     case "sent":
       return "Contact request sent";
     case "received":
@@ -232,26 +230,14 @@ export function ContactShareBar({
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-card px-3 py-2.5">
                   <div className="min-w-0 flex-1 basis-full sm:basis-0">
-                    <p className="text-caption text-ink-tertiary">{first}’s mobile &amp; WhatsApp</p>
+                    <p className="text-caption text-ink-tertiary">{first}’s mobile number</p>
                     <p className="whitespace-nowrap text-label-lg text-ink">{partnerPhone || "Shown once it loads"}</p>
                   </div>
                   {partnerPhone && (
                     <div className="flex items-center gap-2 sm:ml-auto">
                       <CopyButton done={copied === "phone"} onClick={() => void copy("phone", partnerPhone, "Number")} label="number" />
-                      <a
-                        href={tel(partnerPhone)}
-                        aria-label={`Call ${first}`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:shadow-ring-brand"
-                      >
-                        <Call size={18} color="currentColor" />
-                      </a>
-                      <a
-                        href={wa(partnerPhone)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex h-9 items-center gap-1.5 rounded-full bg-success-fg px-3.5 text-button-sm text-ink-on-brand transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:shadow-ring-brand"
-                      >
-                        <Whatsapp size={16} color="currentColor" variant="Bold" /> WhatsApp
+                      <a href={tel(partnerPhone)} aria-label={`Call ${first}`} className={buttonClasses({ variant: "primary", size: "sm" })}>
+                        <Call size={16} color="currentColor" /> Call
                       </a>
                     </div>
                   )}
@@ -260,7 +246,7 @@ export function ContactShareBar({
               </div>
             ) : (
               <div className="flex flex-col gap-1.5 text-body-sm text-ink-secondary">
-                <p>If you accept, you and {first} will see each other’s mobile and WhatsApp numbers, in this chat only.</p>
+                <p>If you accept, you and {first} will see each other’s mobile numbers, in this chat only.</p>
                 <p className="flex items-center gap-1.5 text-caption text-ink-tertiary">
                   <ShieldTick size={14} color="currentColor" className="shrink-0" /> {SHARE_PRIVACY_NOTE}
                 </p>

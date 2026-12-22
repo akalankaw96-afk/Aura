@@ -21,7 +21,9 @@ export function ChatHeader({ chat, conv }: Readonly<{ chat: ChatState; conv: Con
 
   const contactAction =
     shareStatus === "accepted"
-      ? () => window.open(`https://wa.me/${partnerPhone.replace(/\D/g, "")}`, "_blank")
+      ? () => {
+          window.location.href = `tel:${partnerPhone.replace(/\s/g, "")}`;
+        }
       : shareStatus === "received"
         ? share.openBar
         : shareStatus === "sent"

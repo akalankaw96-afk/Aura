@@ -55,6 +55,11 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   `@testing-library/{react,dom,jest-dom,user-event}`.
 
 ### Changed
+- 2026-12-22 — **Shared contact: Call only, no WhatsApp.** A shared number may not be on WhatsApp, so the green "Contact
+  details shared" bar now shows "{name}'s mobile number" with the kit's **Copy** button and a **Call** button
+  (`buttonClasses`, primary sm). The header pill's WhatsApp icon is now a call icon, the ⋯ menu says "Call +94 …", and
+  every text says "mobile number(s)" instead of "mobile and WhatsApp" (confirm, bar, privacy note, toast). Files:
+  `sections/member/ContactShare.tsx`, `sections/messages/ChatHeader.tsx`, `MessageThread.tsx`, `useContactShare.ts`.
 - 2026-12-22 — **Search and Home cards show the public name, not the profile ID.** Grid and list cards on /search and
   the Home featured cards (`ProfileCard`, `ProfileCardList`) now show the name the member chose to show ("Display name
   format" in the profile form, e.g. "Akalanka" or "Nuwan S."); long names end with "…"; a member without one still
