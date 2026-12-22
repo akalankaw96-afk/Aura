@@ -109,7 +109,7 @@ export function savedSearchName(f: SearchFilters, taken: string[]) {
 
 export const toProposal = (p: Profile): CandidateProposal => ({
   ...toFeatured(p),
-  name: p.name,
+  name: p.details?.displayName || p.name,
   countryName: p.country,
   district: p.details?.district || undefined,
   details: p.details,

@@ -55,7 +55,7 @@ export function ProfileCard({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={profile.photo}
-          alt={`Profile photo of ${profile.id}`}
+          alt={`Profile photo of ${profile.name || profile.id}`}
           loading="lazy"
           onError={(e) => {
             // photo missing → the bride / groom illustration (Figma: photo hidden)
@@ -85,7 +85,7 @@ export function ProfileCard({
             </div>
             <button
               type="button"
-              aria-label={saved ? `Remove ${profile.id} from shortlist` : `Shortlist ${profile.id}`}
+              aria-label={saved ? `Remove ${profile.name || profile.id} from shortlist` : `Shortlist ${profile.name || profile.id}`}
               aria-pressed={saved}
               onClick={(e) => {
                 e.stopPropagation();
@@ -110,7 +110,8 @@ export function ProfileCard({
           className={cn("flex flex-col gap-1", onView && "cursor-pointer")}
           onClick={() => onView?.(profile)}
         >
-          <h3 className="text-h5 text-ink hover:text-brand-text transition-colors">{profile.id}</h3>
+          {/* public name (ID when the member has none yet) */}
+          <h3 className="truncate text-h5 text-ink transition-colors hover:text-brand-text">{profile.name || profile.id}</h3>
           <p className="flex items-center gap-1.5 text-body-sm text-ink-secondary">
             <Flag country={profile.country} />
             {profile.location}

@@ -55,6 +55,11 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   `@testing-library/{react,dom,jest-dom,user-event}`.
 
 ### Changed
+- 2026-12-22 — **Search and Home cards show the public name, not the profile ID.** Grid and list cards on /search and
+  the Home featured cards (`ProfileCard`, `ProfileCardList`) now show the name the member chose to show ("Display name
+  format" in the profile form, e.g. "Akalanka" or "Nuwan S."); long names end with "…"; a member without one still
+  shows the ID. Links, shortlist and search by ID are unchanged. Files: `content/home.ts` (`FeaturedProfile.name`),
+  `lib/profiles.ts`, `sections/search/searchQuery.ts`, `cards/ProfileCard.tsx`, `cards/ProfileCardList.tsx`.
 - 2026-12-22 — **Payment: no "Upload a different receipt" after sending one.** Once a receipt is waiting for review the
   "Thank you, your receipt is with us" card shows only **Back to dashboard** (full width) and "Something wrong? Contact
   support". A rejected receipt still opens the upload step again. File: `sections/payment/BankTransferScreen.tsx`.

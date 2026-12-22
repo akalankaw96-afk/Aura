@@ -70,7 +70,7 @@ export function ProfileCardList({
         type="button"
         onClick={() => onView(profile)}
         className="relative aspect-[196/259] w-full shrink-0 overflow-hidden rounded-[12px] bg-surface-muted sm:w-[196px]"
-        aria-label={`View ${profile.id}`}
+        aria-label={`View ${profile.name || profile.id}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -106,8 +106,9 @@ export function ProfileCardList({
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h3 className="flex flex-wrap items-center gap-x-2 text-h4 text-ink">
-              <button type="button" onClick={() => onView(profile)} className="transition-colors hover:text-brand-text">
-                {profile.id}
+              {/* public name (ID when the member has none yet) */}
+              <button type="button" onClick={() => onView(profile)} className="min-w-0 max-w-full truncate transition-colors hover:text-brand-text">
+                {profile.name || profile.id}
               </button>
               {profile.verified !== false && <Verify size={20} color="currentColor" variant="Bold" className="text-gold-500" />}
               <span className="text-h5 font-semibold text-ink-secondary">· {profile.age} yrs · {profile.height}</span>
@@ -129,7 +130,7 @@ export function ProfileCardList({
           <button
             type="button"
             aria-pressed={saved}
-            aria-label={saved ? `Remove ${profile.id} from shortlist` : `Shortlist ${profile.id}`}
+            aria-label={saved ? `Remove ${profile.name || profile.id} from shortlist` : `Shortlist ${profile.name || profile.id}`}
             onClick={() => requireMember("shortlist profiles") && save(favouriteProfile(profile))}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-border bg-surface-card text-brand transition-transform hover:scale-105 active:scale-95"
           >

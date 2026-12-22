@@ -36,6 +36,8 @@ export function toFeatured(p: Profile): FeaturedProfile {
   return {
     id: profileKey(p),
     profileId: p.id,
+    // the name the member chose to show ("Display name format"); the API sends it as `name` to other members
+    name: p.details?.displayName || p.name || undefined,
     verified: p.verified,
     location: [p.location, p.country].filter(Boolean).join(", "),
     country: countryCode(p.country),

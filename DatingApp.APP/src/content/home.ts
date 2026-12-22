@@ -67,6 +67,8 @@ export interface FeaturedProfile {
   id: string;
   /** Database id — needed to send an interest. */
   profileId?: string;
+  /** Public name (the display name the member chose in their profile form); cards fall back to `id` without one. */
+  name?: string;
   /** False for members still waiting for review (no "Verified" badge). */
   verified?: boolean;
   location: string;
