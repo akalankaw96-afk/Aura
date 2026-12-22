@@ -55,6 +55,10 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   `@testing-library/{react,dom,jest-dom,user-event}`.
 
 ### Changed
+- 2026-12-22 — **Login: a wrong password shows only a toast.** "Login failed" with the message and "You have N attempts
+  left" appears as an error toast that closes by itself; no box above the form, no message under the password field and
+  no reset link in it ("Forgot password?" under the field is unchanged). The "account locked" box with its countdown and
+  reset link stays. File: `components/auth/LoginScreen.tsx`.
 - 2026-11-21 — **Plans page.** Plan cards: fade up one after another on load; on hover / keyboard focus they lift 8 px
   with a deeper shadow and the tick icons pop in turn; Gold gets a soft glow and a light sweep, Free and Platinum a
   brand bar growing along the top and a rose border; no movement with "reduce motion". The "Pay with Bank transfer ·

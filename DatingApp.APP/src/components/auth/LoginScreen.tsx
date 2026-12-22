@@ -41,7 +41,6 @@ export function LoginScreen() {
   const [remember, setRemember] = useState(true);
   const [fieldErrors, setFieldErrors] = useState<{ identifier?: string; password?: string }>({});
   const [error, setError] = useState<LoginError>(null);
-  const [errorMessage, setErrorMessage] = useState<string>("");
   const [attempts, setAttempts] = useState(0);
   const [lockLeft, setLockLeft] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -84,7 +83,6 @@ export function LoginScreen() {
 
     setLoading(true);
     setError(null);
-    setErrorMessage("");
 
     try {
       // Real API Login Call
@@ -100,7 +98,6 @@ export function LoginScreen() {
     } catch (err: unknown) {
       setLoading(false);
       const msg = err instanceof Error ? err.message : "Invalid credentials. Please try again.";
-      setErrorMessage(msg);
 
       const n = attempts + 1;
       setAttempts(n);
@@ -110,9 +107,10 @@ export function LoginScreen() {
         setLockLeft(LOCK_SECONDS);
       } else {
         setError("wrong");
-        setFieldErrors({
-          password: `${msg} (${5 - n} attempt${5 - n === 1 ? "" : "s"} left)`,
-        });
+        // only a toast (closes by itself): "Login failed" + tries left — no box, no reset link here
+        const left = 5 - n;
+        toast.error("Login failed", `${msg || "Invalid email, mobile number or password."} You have ${left} attempt${left === 1 ? "" : "s"} left.`);
+        setFieldErrors({});
       }
     }
   };
@@ -137,20 +135,6 @@ export function LoginScreen() {
               setError(null);
             }}
           />
-
-          {error === "wrong" && (
-            <Alert
-              type="error"
-              title="Login failed"
-              action={
-                <Link href="/forgot-password" className="font-bold text-brand hover:underline">
-                  Reset password
-                </Link>
-              }
-            >
-              {errorMessage || "Invalid email, mobile number or password. Please try again."}
-            </Alert>
-          )}
 
           {error === "locked" && (
             <Alert type="warning" title="Too many attempts, account locked">
