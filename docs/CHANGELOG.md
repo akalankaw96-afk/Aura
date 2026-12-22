@@ -146,6 +146,10 @@ Sections: Added · Changed · Fixed · Security · Removed · Breaking.
   TD-32 moves to Sprint 06. See `SPRINT_PLAN.md`.
 
 ### Fixed
+- 2026-12-22 — **Pending review panel shows the full mobile number.** "We'll notify you at +94" showed only "+94" because
+  the session keeps the number as "+94771234567" and `formatPhone` expected bare digits. `formatPhone`
+  (`components/auth/shared.ts`) now accepts every stored form ("771234567", "0771234567", "94…", "+94…") and shows
+  "+94 77 123 4567"; numbers from other countries are shown as stored. Also fixes the same text in sign-up. 2 tests.
 - 2026-12-22 — **Contact sharing in chat reworked (QA Issues 5, 6, 9; BUG-025).** One request at a time: "Share contact"
   first shows a short confirm with the privacy note (`ConfirmDialog`), then the header button turns into a disabled
   "Request sent" straight away; a second tap or double click sends nothing (`useContactShare`), the state comes from the
